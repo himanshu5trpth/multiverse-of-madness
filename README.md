@@ -118,6 +118,20 @@ Subcommands:
 - `mcp`: Start the stdio MCP 2026 JSON-RPC 2.0 server.
 - `install-host {claude,antigravity,codex}`: Print MCP host configuration snippet.
 
+## Historical cycle-time fitting
+
+Fit `TaskSpec` parameters (`base_duration`, `cv`, `distribution`) from a generic CSV log or a Jira issue export. Durations come from an explicit duration/cycle-time column when present, otherwise from Created/Resolved-style date pairs (converted to hours). Normal and lognormal fits use MLE, uniform uses the min/max MLE, triangular uses method of moments, and `auto` picks the highest-likelihood family. Uses only the Python standard library.
+
+```bash
+# Inspect a world with fitted parameters from history (no mutation)
+multiverse inspect --history-csv history.csv --history-distribution auto
+
+# Fork a branch whose matching tasks take their parameters from history
+multiverse fork --history-csv jira_export.csv --history-group-by "Issue Type"
+```
+
+History groups matching a baseline `task_id` patch that task (other fields preserved); new groups become new tasks in the `default` resource pool.
+
 ## Testing
 
 ```bash

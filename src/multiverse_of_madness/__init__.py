@@ -1,5 +1,17 @@
 """Multiverse of Madness: Neurosymbolic counterfactual simulation & regret engine."""
 
+from .history_fit import (
+    SUPPORTED_DISTRIBUTIONS,
+    DistributionFit,
+    build_task_specs_from_history,
+    fit_distribution,
+    fit_history,
+    fit_history_csv,
+    fit_task_spec,
+    parse_cycle_times_csv,
+    parse_history_csv,
+    task_specs_from_fits,
+)
 from .engine import (
     AssumptionSweepResult,
     ComparisonReport,
@@ -27,6 +39,16 @@ from .engine import (
 __version__ = "0.1.0"
 __all__ = [
     "__version__",
+    "SUPPORTED_DISTRIBUTIONS",
+    "DistributionFit",
+    "build_task_specs_from_history",
+    "fit_distribution",
+    "fit_history",
+    "fit_history_csv",
+    "fit_task_spec",
+    "parse_cycle_times_csv",
+    "parse_history_csv",
+    "task_specs_from_fits",
     "AssumptionSweepResult",
     "ComparisonReport",
     "ConstraintSpec",
