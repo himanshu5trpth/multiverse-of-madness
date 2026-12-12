@@ -87,7 +87,17 @@ def _render_text(payload: dict[str, Any], use_color: bool = True) -> str:
         lines.append(f"  Abduced Noise: {cf['abduced_noise']}")
         lines.append(f"  Outcome Delta: {cf['delta']}")
 
-    if not any(k in payload for k in ("comparison", "sensitivity", "drift", "counterfactual")):
+    if "history_fit" in payload:
+        lines.append("")
+        lines.append(_c("Historical Cycle-Time Fit:", "1;36", use_color))
+        for group in sorted(payload["history_fit"]):
+            fit = payload["history_fit"][group]
+            lines.append(
+                f"  {group}: {fit['distribution']} base={fit['base_duration']:.3f} "
+                f"cv={fit['cv']:.3f} n={fit['n']}"
+            )
+
+    if not any(k in payload for k in ("comparison", "sensitivity", "drift", "counterfactual", "history_fit")):
         lines.append(json.dumps(payload, indent=2, sort_keys=True))
 
     return "\n".join(lines)
@@ -126,6 +136,18 @@ def _render_markdown(payload: dict[str, Any]) -> str:
         dr = payload["drift"]
         lines.append("## Reality Anchor Replay")
         lines.append(f"- **Status:** {dr['summary']}")
+        lines.append("")
+
+    if "history_fit" in payload:
+        lines.append("## Historical Cycle-Time Fit")
+        lines.append("")
+        lines.append("| Group | Distribution | Base Duration | CV | n |")
+        lines.append("| --- | --- | ---: | ---: | ---: |")
+        for group in sorted(payload["history_fit"]):
+            fit = payload["history_fit"][group]
+            lines.append(
+                f"| {group} | {fit['distribution']} | {fit['base_duration']:.3f} | {fit['cv']:.3f} | {fit['n']} |"
+            )
         lines.append("")
     return "\n".join(lines)
 

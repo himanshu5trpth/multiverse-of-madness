@@ -22,6 +22,7 @@ from .engine import (
     replay_reality,
     simulate_branch,
 )
+from .history_fit import fit_history_csv, task_specs_from_fits
 from .mcp_server import serve_stdio
 from .policy import ActionIntent, PolicyMode, PolicyViolationError, authorize_write
 from .reports import render_report
@@ -44,6 +45,29 @@ def _build_global_parent() -> argparse.ArgumentParser:
     p.add_argument("--dry-run", action="store_true", default=argparse.SUPPRESS, help="Simulate actions without writing files")
     p.add_argument("--no-color", action="store_true", default=argparse.SUPPRESS, help="Disable ANSI color output")
     return p
+
+
+def _add_history_args(subparser: argparse.ArgumentParser) -> None:
+    subparser.add_argument(
+        "--history-csv",
+        "--history",
+        dest="history_csv",
+        default=None,
+        help="Optional CSV or Jira-export cycle-time history to fit TaskSpec parameters",
+    )
+    subparser.add_argument(
+        "--history-distribution",
+        dest="history_distribution",
+        choices=["auto", "lognormal", "normal", "triangular", "uniform"],
+        default="auto",
+        help="Distribution to fit from --history-csv (default: auto)",
+    )
+    subparser.add_argument(
+        "--history-group-by",
+        dest="history_group_by",
+        default=None,
+        help="History column to group durations by (default: auto-detect)",
+    )
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -78,12 +102,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_insp = sub.add_parser("inspect", parents=[shared], help="Inspect baseline world or SQLite store")
     p_insp.add_argument("--db", default=None, help="Optional SQLite WAL store path")
     p_insp.add_argument("--world-file", default=None, help="Optional WorldState JSON file")
+    _add_history_args(p_insp)
 
     p_fork = sub.add_parser("fork", parents=[shared], help="Fork an immutable WorldState into a scenario branch")
     p_fork.add_argument("--branch-name", default="Branch-X", help="Human-readable branch name")
     p_fork.add_argument("--assumptions", default="{}", help="JSON dict of assumption overrides")
     p_fork.add_argument("--resources", default="{}", help="JSON dict of resource capacity overrides")
     p_fork.add_argument("--db", default=None, help="Optional SQLite store path to persist branch")
+    _add_history_args(p_fork)
 
     p_sim = sub.add_parser("simulate", parents=[shared], help="Run CRN discrete-event Monte Carlo on a branch")
     p_sim.add_argument("--branch", default="Plan A (Monolith Sprint)", help="Branch name (Plan A or Plan B)")
@@ -201,8 +227,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
 
         if args.command == "inspect":
+            world_for_fit: WorldState | None = None
             if args.world_file:
                 w = WorldState.from_dict(json.loads(Path(args.world_file).read_text(encoding="utf-8")))
+                world_for_fit = w
                 payload = {"title": f"World Inspection: {w.name}", "simulated_only": True, "world_id": w.world_id, "world": w.to_dict()}
             elif args.db and Path(args.db).exists():
                 store = MultiverseStore(args.db)
@@ -210,7 +238,34 @@ def main(argv: Sequence[str] | None = None) -> int:
                 store.close()
             else:
                 w = build_demo_world()
+                world_for_fit = w
                 payload = {"title": f"Baseline World: {w.name}", "simulated_only": True, "world_id": w.world_id, "world": w.to_dict()}
+            if args.history_csv:
+                fits = fit_history_csv(
+                    args.history_csv,
+                    distribution=args.history_distribution,
+                    group_by=args.history_group_by or None,
+                )
+                payload["history_fit"] = {group: fit.to_dict() for group, fit in fits.items()}
+                if world_for_fit is not None:
+                    fitted_specs = task_specs_from_fits(fits, world_for_fit)
+                    payload["fitted_tasks"] = [
+                        spec.to_dict() for spec in fitted_specs if spec.task_id in fits
+                    ]
+                    fitted_world = WorldState(
+                        name=world_for_fit.name,
+                        description=world_for_fit.description,
+                        tasks=fitted_specs,
+                        resources=dict(world_for_fit.resources),
+                        constraints=world_for_fit.constraints,
+                        assumptions=dict(world_for_fit.assumptions),
+                        structural_equations=dict(world_for_fit.structural_equations),
+                    )
+                    payload["fitted_world"] = fitted_world.to_dict()
+                else:
+                    payload["fitted_tasks"] = [
+                        fit.to_task_spec(group).to_dict() for group, fit in fits.items()
+                    ]
             _write_output(render_report(payload, fmt=fmt, use_color=use_color), args.output, dry_run, quiet)
             return 0
 
@@ -220,8 +275,24 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "assumptions": json.loads(args.assumptions),
                 "resources": json.loads(args.resources),
             }
+            history_fit_payload: dict[str, Any] = {}
+            if args.history_csv:
+                fits = fit_history_csv(
+                    args.history_csv,
+                    distribution=args.history_distribution,
+                    group_by=args.history_group_by or None,
+                )
+                history_fit_payload = {group: fit.to_dict() for group, fit in fits.items()}
+                fitted_specs = [
+                    spec
+                    for spec in task_specs_from_fits(fits, base)
+                    if spec.task_id in fits
+                ]
+                ov["upsert_tasks"] = [spec.to_dict() for spec in fitted_specs]
             branch = fork_universe(base, args.branch_name, overrides=ov)
             payload = {"title": f"Forked Universe: {branch.branch_name}", **branch.to_dict()}
+            if history_fit_payload:
+                payload["history_fit"] = history_fit_payload
             if args.db and not dry_run:
                 store = MultiverseStore(args.db)
                 store.save_artifact(branch.branch_id, "branch", branch.to_dict())
