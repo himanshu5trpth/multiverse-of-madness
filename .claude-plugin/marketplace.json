@@ -1,0 +1,15 @@
+{
+  "name": "multiverse-of-madness-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi",
+    "url": "https://github.com/himanshu5trpth"
+  },
+  "plugins": [
+    {
+      "name": "multiverse-of-madness",
+      "source": "./",
+      "description": "Try the bad decision in a different universe. Counterfactual CRN simulation, Minimax Regret, and Reality Anchor.",
+      "version": "0.1.0"
+    }
+  ]
+}

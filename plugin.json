@@ -1,0 +1,27 @@
+{
+  "name": "multiverse-of-madness",
+  "version": "0.1.0",
+  "displayName": "Multiverse of Madness",
+  "description": "Try the bad decision in a different universe. Neurosymbolic counterfactual simulation, paired Common Random Numbers Monte Carlo, Minimax Regret, and Reality Anchor drift detection.",
+  "author": {
+    "name": "Himanshu Tripathi",
+    "url": "https://github.com/himanshu5trpth"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/himanshu5trpth/multiverse-of-madness",
+  "command": "multiverse",
+  "slashCommand": "/multiverse",
+  "skills": [
+    "skills/multiverse",
+    "skills/multiverse-of-madness"
+  ],
+  "mcpServers": {
+    "multiverse-of-madness": {
+      "command": "python3",
+      "args": ["-m", "multiverse_of_madness.cli", "mcp"],
+      "env": {
+        "PYTHONPATH": "src"
+      }
+    }
+  }
+}

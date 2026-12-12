@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "multiverse-of-madness"
+version = "0.1.0"
+description = "Try the bad decision in a different universe. Neurosymbolic counterfactual simulation and regret-minimization engine."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [{name = "Himanshu Tripathi"}]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+multiverse = "multiverse_of_madness.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,8 @@
+$ multiverse --no-color doctor
+
+
+$ multiverse --no-color demo --universes 256
+
+
+$ multiverse demo --format html --output portal_dossier.html
+[multiverse] Wrote Portal Branch & Regret Dossier to portal_dossier.html

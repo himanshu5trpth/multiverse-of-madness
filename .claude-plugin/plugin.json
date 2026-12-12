@@ -1,0 +1,11 @@
+{
+  "name": "multiverse-of-madness",
+  "version": "0.1.0",
+  "description": "Try the bad decision in a different universe. Counterfactual CRN simulation, Minimax Regret, Assumption Switchboard, and Reality Anchor drift detection.",
+  "author": {
+    "name": "Himanshu Tripathi"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/himanshu5trpth/multiverse-of-madness",
+  "skills": "./skills/"
+}

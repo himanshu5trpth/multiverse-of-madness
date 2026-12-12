@@ -1,0 +1,18 @@
+{
+  "name": "multiverse-of-madness",
+  "version": "0.1.0",
+  "owner": {
+    "name": "Himanshu Tripathi"
+  },
+  "plugins": [
+    {
+      "name": "multiverse-of-madness",
+      "path": "./",
+      "description": "Try the bad decision in a different universe. Counterfactual CRN simulation, Minimax Regret, Assumption Switchboard, and Reality Anchor.",
+      "skills": [
+        "skills/multiverse",
+        "skills/multiverse-of-madness"
+      ]
+    }
+  ]
+}
